@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface IOrderReader {
     List<Order> read (String pathFile,double priceKg) throws IOException;
+
+    boolean canRead(String pathToFile) throws IOException;
 }

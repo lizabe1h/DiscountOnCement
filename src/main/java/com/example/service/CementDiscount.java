@@ -1,4 +1,4 @@
-package com.example.discount;
+package com.example.service;
 
 
 public class CementDiscount implements IDiscount {
