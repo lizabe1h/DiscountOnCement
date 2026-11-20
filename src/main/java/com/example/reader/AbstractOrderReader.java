@@ -14,22 +14,23 @@ import java.util.regex.Pattern;
 public abstract class AbstractOrderReader implements IOrderReader {
     public abstract String getDelimiter();
 
+
     @Override
     public List<Order> read(String pathFile, double priceKg) throws IOException {
         return Files.lines(Path.of(pathFile))
-                .map(line -> line.split(Pattern.quote(getDelimiter())))
-                .map(parts -> new Order(
-                        new Company(parts[1]),                  // 1 — компания
-                        LocalDateTime.parse(parts[0]),          // 2 — время
-                        Double.parseDouble(parts[2]),           // 3 — кг
-                        priceKg                                 // 4 — цена
-                ))
+                .map(line -> parseLine(line, priceKg))   // ← вызов метода
                 .toList();
     }
 
-    @Override
-    public boolean canRead(String pathToFile) throws IOException {
-        String firstLine = Files.lines(Path.of(pathToFile)).findFirst().orElseThrow(()->new IOException(" Файл пуст: - " + pathToFile));
-        return firstLine.contains(getDelimiter()); //проверка наличия разделителя
+    public Order parseLine(String line, double priceKg) {
+        try {
+            String[] parts = line.split(Pattern.quote(getDelimiter()));
+            return new Order( new Company(parts[1]),
+                    LocalDateTime.parse(parts[0]),
+                    Double.parseDouble(parts[2]),
+                    priceKg);
+        } catch (Exception exception) {
+            throw new OrderException("Нет возможности преобразования строки " + line, exception);
+        }
     }
 }

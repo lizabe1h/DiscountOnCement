@@ -6,6 +6,11 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class UI {
+    private Pipeline pipeline;
+
+    public UI(Pipeline pipeline) {
+        this.pipeline = pipeline;
+    }
 
     public void run() throws IOException {
         Scanner scanner = new Scanner(System.in);
@@ -21,8 +26,9 @@ public class UI {
         System.out.println("Цена за 1кг: ");
         double price = scanner.nextDouble();
 
-        Pipeline pipeline = new Pipeline();
-                pipeline.go(fileOne, fileTwo, finish, price);
+                pipeline.go(fileOne, price);
+                pipeline.go(fileTwo, price);
+                pipeline.process(finish);
         System.out.println("Заключение: " + finish);
     }
 }
