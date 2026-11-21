@@ -1,44 +1,33 @@
 package com.example;
 
-import com.example.util.*;
+import com.example.cli.UI;
+import com.example.reader.HashOrderReader;
+import com.example.reader.IOrderReader;
+import com.example.reader.PipeOrderReader;
+import com.example.reader.ReaderCoordinator;
+import com.example.service.CementDiscount;
+import com.example.service.IDiscount;
+import com.example.service.OrderProcessor;
+import com.example.service.Pipeline;
+import com.example.writer.FinalInformation;
 
 import java.io.IOException;
-import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 
 public class Main {
     public static void main(String[] args) throws IOException {
-        List<String> lines = new ReaderFile().read("discount_day.txt");
-        List<Order> orders = lines.stream()
-                .map(l -> l.split("\\|"))
-                .map(parts -> new Order(new Company(parts[1]), LocalDateTime.parse(parts[0]), Double.parseDouble(parts[2]), 10.0))
-                .sorted(Comparator.comparing(Order::getDateTime))
-                .toList();
+        List<IOrderReader> orderReaders = List.of(new PipeOrderReader(), new HashOrderReader());
+        ReaderCoordinator coordinator = new ReaderCoordinator(orderReaders);
 
-        System.out.println("Kоличество заказов " + orders.size());
-
-        System.out.println();
-        orders.forEach(System.out::println);
-        System.out.println();
-        System.out.println("============");
-        OrderProcessor orderProcessor = new OrderProcessor();
-        IDiscount strategy = new CementDiscount();
-        orderProcessor.assignDiscount(orders, strategy);
-        orders.forEach(System.out::println);
-
-        System.out.println();
-        System.out.println("Информация о компаниях: ");
-        Map<String, Double> totals = orderProcessor.calculateTotals(orders);
-        totals.forEach((name, sum) -> System.out.println(name + " - " + sum));
+        IDiscount discount = new CementDiscount();
+        OrderProcessor orderProcessor = new OrderProcessor(discount);
 
         FinalInformation finalInformation = new FinalInformation();
-        finalInformation.writeFile(totals, "result.txt");
-        System.out.println();
-        System.out.println("Файл записан - result.txt");
 
+        Pipeline pipeline = new Pipeline(coordinator, orderProcessor, finalInformation);
+
+        new UI(pipeline).run();
 
     }
 }
