@@ -1,4 +1,4 @@
-package com.example.reader;
+package com.example.exception;
 
 public class OrderException extends RuntimeException{
     public OrderException() {
